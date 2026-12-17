@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LORE · Streaming 3D Reconstruction with Local Recurrent Memory</title>
+  <meta name="description" content="LORE turns CUT3R’s fixed-size recurrent state into local working memory for streaming 3D reconstruction and camera pose estimation.">
+  <meta name="author" content="Haolong Li, Joerg Stueckler">
+  <meta name="theme-color" content="#087e79">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="wordmark" href="#overview" aria-label="LORE home">
+        <img src="assets/mark.svg" width="31" height="31" alt="">LORE
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#memory">Local memory</a>
+        <a href="#results">Results</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" aria-labelledby="paper-title">
+      <div class="hero">
+        <div class="container">
+          <h1 id="paper-title">
+            <span class="project-name">LORE</span>
+            Streaming 3D Reconstruction<br> with Local Recurrent Memory
+          </h1>
+          <p class="authors">
+            <a href="mailto:haolong.li@uni-a.de">Haolong Li</a>
+            <a href="mailto:joerg.stueckler@uni-a.de">Joerg Stueckler</a>
+          </p>
+          <p class="affiliation">Intelligent Perception in Technical Systems<span>University of Augsburg, Germany</span></p>
+          <div class="hero-links">
+            <a class="button primary" href="https://arxiv.org/abs/2612.26849" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg>
+              Paper on arXiv
+            </a>
+            <a class="button" href="#results">View results
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <figure class="teaser container">
+        <a href="assets/figures/local-memory.svg" aria-label="Open the local memory diagram at full size">
+          <img src="assets/figures/local-memory.svg" width="3600" height="960" fetchpriority="high"
+               alt="LORE updates its recurrent state after each image and predicts the pose and 3D point map relative to the preceding camera frame.">
+          <span class="expand">View full size</span>
+        </a>
+        <figcaption>
+          <span class="tldr">TL;DR</span>
+          <p>We turn CUT3R’s fixed-size recurrent state into <strong>local geometric working memory</strong>
+            by supervising 3D point maps and camera poses relative to the previous frame.
+            In our experiments, LORE improves long-horizon prediction accuracy over prior recurrent approaches
+            without additional memory-management modules or specialized update rules.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="memory" class="section container" aria-labelledby="memory-title">
+      <span class="eyebrow">01 / Local memory</span>
+      <h2 id="memory-title">What does LORE remember?</h2>
+      <p>As the camera turns right, we ask CUT3R and LORE to reconstruct the view from frame 31 using their evolving recurrent states.
+        LORE gradually forgets regions that leave the camera’s field of view.
+        CUT3R retains information about these regions, but its predictions become increasingly blurred across the entire image,
+        suggesting broader degradation of its recurrent state.</p>
+      <figure class="comparison">
+        <a href="assets/figures/fixed-view.webp" aria-label="Open Figure 1 at full size">
+          <img src="assets/figures/fixed-view.webp" width="3666" height="1195" loading="lazy"
+               alt="CUT3R and LORE reconstruct the same view from states 30 through 80. The left side of LORE’s reconstruction blurs as the camera moves away from the sofa.">
+          <span class="expand">View full size</span>
+        </a>
+        <figcaption><strong>Figure 1</strong> Fixed-view RGB prediction on ScanNet. The bottom row shows what the camera sees at each step.</figcaption>
+      </figure>
+    </section>
+
+    <section id="results" class="section" aria-labelledby="results-title">
+      <div class="container">
+        <h2 class="eyebrow" id="results-title">02 / Results</h2>
+        <h3>Camera pose accuracy</h3>
+        <p>LORE <strong>outperforms prior recurrent methods</strong> on all four datasets.</p>
+
+        <div class="table-heading" id="pose-caption">
+          <span><strong>Table 1</strong> Mean trajectory errors</span>
+          <span>↓ Lower is better</span>
+        </div>
+        <div class="pose-table">
+          <fieldset class="datasets">
+            <legend>Choose a dataset</legend>
+            <label><input type="radio" name="dataset" id="kitti" checked>KITTI</label>
+            <label><input type="radio" name="dataset" id="oxford">Oxford Spires</label>
+            <label><input type="radio" name="dataset" id="vbr">VBR</label>
+            <label><input type="radio" name="dataset" id="grandtour">GrandTour</label>
+          </fieldset>
+          <table aria-labelledby="pose-caption" aria-describedby="metrics">
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">Method</th>
+                <th scope="colgroup" class="kitti" colspan="3">KITTI<small>Avg. 2,109 frames</small></th>
+                <th scope="colgroup" class="oxford" colspan="3">Oxford Spires<small>Avg. 3,838 frames</small></th>
+                <th scope="colgroup" class="vbr" colspan="3">VBR<small>Avg. 12,383 frames</small></th>
+                <th scope="colgroup" class="grandtour" colspan="2">GrandTour<small>Avg. 3,529 frames</small></th>
+              </tr>
+              <tr>
+                <th scope="col" class="kitti">ATE</th><th scope="col" class="kitti">RPE<sub>r</sub></th><th scope="col" class="kitti">RPE<sub>t</sub></th>
+                <th scope="col" class="oxford">ATE</th><th scope="col" class="oxford">RPE<sub>r</sub></th><th scope="col" class="oxford">RPE<sub>t</sub></th>
+                <th scope="col" class="vbr">ATE</th><th scope="col" class="vbr">RPE<sub>r</sub></th><th scope="col" class="vbr">RPE<sub>t</sub></th>
+                <th scope="col" class="grandtour">ATE</th><th scope="col" class="grandtour">RPE<sub>t</sub></th>
+              </tr>
+            </thead>
+            <tbody class="recurrent">
+              <tr class="group"><th colspan="12" scope="rowgroup">Recurrent methods</th></tr>
+              <tr>
+                <th scope="row">CUT3R</th>
+                <td class="kitti">204.39</td><td class="kitti">3.877</td><td class="kitti">2.919</td>
+                <td class="oxford">31.30</td><td class="oxford">1.096</td><td class="oxford">0.293</td>
+                <td class="vbr">99.55</td><td class="vbr">1.634</td><td class="vbr">0.507</td>
+                <td class="grandtour">16.61</td><td class="grandtour">0.725</td>
+              </tr>
+              <tr>
+                <th scope="row">CUT3R-Reset</th>
+                <td class="kitti">92.27</td><td class="kitti">0.552</td><td class="kitti">0.656</td>
+                <td class="oxford">14.35</td><td class="oxford">0.390</td><td class="oxford">0.047</td>
+                <td class="vbr">73.52</td><td class="vbr">0.750</td><td class="vbr">0.113</td>
+                <td class="grandtour">11.78</td><td class="grandtour">0.997</td>
+              </tr>
+              <tr>
+                <th scope="row">TTT3R</th>
+                <td class="kitti">183.32</td><td class="kitti">3.902</td><td class="kitti">3.387</td>
+                <td class="oxford">23.75</td><td class="oxford">1.518</td><td class="oxford">0.347</td>
+                <td class="vbr">99.36</td><td class="vbr">2.976</td><td class="vbr">0.540</td>
+                <td class="grandtour">16.49</td><td class="grandtour">0.820</td>
+              </tr>
+              <tr>
+                <th scope="row">TTT3R-Reset</th>
+                <td class="kitti">71.24</td><td class="kitti">0.488</td><td class="kitti">0.600</td>
+                <td class="oxford">9.35</td><td class="oxford">0.581</td><td class="oxford">0.041</td>
+                <td class="vbr">65.50</td><td class="vbr">0.814</td><td class="vbr">0.102</td>
+                <td class="grandtour">8.75</td><td class="grandtour">0.715</td>
+              </tr>
+              <tr>
+                <th scope="row">TTSA3R</th>
+                <td class="kitti">169.33</td><td class="kitti">4.511</td><td class="kitti">3.839</td>
+                <td class="oxford">23.87</td><td class="oxford">2.891</td><td class="oxford">0.309</td>
+                <td class="vbr">101.18</td><td class="vbr">2.787</td><td class="vbr">0.483</td>
+                <td class="grandtour">13.80</td><td class="grandtour">0.686</td>
+              </tr>
+              <tr>
+                <th scope="row">MeMix-CUT3R</th>
+                <td class="kitti">204.09</td><td class="kitti">4.058</td><td class="kitti">3.187</td>
+                <td class="oxford">32.01</td><td class="oxford">1.858</td><td class="oxford">0.253</td>
+                <td class="vbr">99.62</td><td class="vbr">1.588</td><td class="vbr">0.467</td>
+                <td class="grandtour">16.60</td><td class="grandtour">0.703</td>
+              </tr>
+              <tr>
+                <th scope="row">MeMix-TTT3R</th>
+                <td class="kitti">189.10</td><td class="kitti">4.104</td><td class="kitti">3.659</td>
+                <td class="oxford">23.60</td><td class="oxford">2.661</td><td class="oxford">0.324</td>
+                <td class="vbr">97.40</td><td class="vbr">3.320</td><td class="vbr">0.733</td>
+                <td class="grandtour">16.59</td><td class="grandtour">0.732</td>
+              </tr>
+              <tr>
+                <th scope="row">FILT3R</th>
+                <td class="kitti">171.51</td><td class="kitti">5.765</td><td class="kitti">3.998</td>
+                <td class="oxford">22.00</td><td class="oxford">2.611</td><td class="oxford">0.325</td>
+                <td class="vbr">98.38</td><td class="vbr">4.118</td><td class="vbr">0.590</td>
+                <td class="grandtour">15.39</td><td class="grandtour">0.726</td>
+              </tr>
+              <tr>
+                <th scope="row">Mem3R-CUT3R</th>
+                <td class="kitti">200.54</td><td class="kitti">3.786</td><td class="kitti">3.309</td>
+                <td class="oxford">31.62</td><td class="oxford">0.969</td><td class="oxford">0.272</td>
+                <td class="vbr">99.89</td><td class="vbr">1.902</td><td class="vbr">0.570</td>
+                <td class="grandtour">16.94</td><td class="grandtour">0.649</td>
+              </tr>
+              <tr>
+                <th scope="row">Mem3R-TTT3R</th>
+                <td class="kitti">183.56</td><td class="kitti">5.111</td><td class="kitti">4.263</td>
+                <td class="oxford">22.06</td><td class="oxford">2.361</td><td class="oxford">0.420</td>
+                <td class="vbr">97.68</td><td class="vbr">5.319</td><td class="vbr">0.639</td>
+                <td class="grandtour">16.06</td><td class="grandtour">0.678</td>
+              </tr>
+              <tr>
+                <th scope="row">AFG-Img</th>
+                <td class="kitti">172.46</td><td class="kitti">5.073</td><td class="kitti">4.169</td>
+                <td class="oxford">22.12</td><td class="oxford">1.828</td><td class="oxford">0.355</td>
+                <td class="vbr">101.57</td><td class="vbr">4.636</td><td class="vbr">0.548</td>
+                <td class="grandtour">15.13</td><td class="grandtour">0.793</td>
+              </tr>
+              <tr>
+                <th scope="row">AFG-Pose</th>
+                <td class="kitti">193.31</td><td class="kitti">6.430</td><td class="kitti">3.768</td>
+                <td class="oxford">18.26</td><td class="oxford">3.104</td><td class="oxford">0.499</td>
+                <td class="vbr">94.26</td><td class="vbr">5.242</td><td class="vbr">0.935</td>
+                <td class="grandtour">13.71</td><td class="grandtour">0.654</td>
+              </tr>
+              <tr>
+                <th scope="row">ReCal3R</th>
+                <td class="kitti">173.04</td><td class="kitti">5.696</td><td class="kitti">5.379</td>
+                <td class="oxford">20.79</td><td class="oxford">2.804</td><td class="oxford">0.378</td>
+                <td class="vbr">97.86</td><td class="vbr">4.102</td><td class="vbr">0.716</td>
+                <td class="grandtour">15.32</td><td class="grandtour">0.818</td>
+              </tr>
+            </tbody>
+            <tbody class="cache">
+              <tr class="group"><th colspan="12" scope="rowgroup">KV-cache methods</th></tr>
+              <tr>
+                <th scope="row">LingBot-Map</th>
+                <td class="kitti">24.11</td><td class="kitti">0.722</td><td class="kitti">2.859</td>
+                <td class="oxford">5.72</td><td class="oxford">2.188</td><td class="oxford">0.497</td>
+                <td class="vbr">31.14</td><td class="vbr">4.270</td><td class="vbr">2.722</td>
+                <td class="grandtour"><strong>2.92</strong></td><td class="grandtour">0.487</td>
+              </tr>
+              <tr>
+                <th scope="row">LingBot-Map v2</th>
+                <td class="kitti">18.70</td><td class="kitti">0.183</td><td class="kitti">0.758</td>
+                <td class="oxford"><strong>3.43</strong></td><td class="oxford">0.430</td><td class="oxford">0.124</td>
+                <td class="vbr"><strong>16.67</strong></td><td class="vbr">1.480</td><td class="vbr">0.651</td>
+                <td class="grandtour"><u>2.95</u></td><td class="grandtour"><u>0.278</u></td>
+              </tr>
+              <tr>
+                <th scope="row">HorizonStream</th>
+                <td class="kitti">22.50</td><td class="kitti">0.166</td><td class="kitti">0.106</td>
+                <td class="oxford">8.80</td><td class="oxford">0.204</td><td class="oxford">0.033</td>
+                <td class="vbr"><u>29.22</u></td><td class="vbr"><u>0.602</u></td><td class="vbr"><strong>0.039</strong></td>
+                <td class="grandtour">9.07</td><td class="grandtour">0.502</td>
+              </tr>
+              <tr class="lc">
+                <th scope="row"><span class="sr-only">HorizonStream </span>+ LC</th>
+                <td class="kitti">16.35</td><td class="kitti">0.177</td><td class="kitti"><u>0.090</u></td>
+                <td class="oxford">7.95</td><td class="oxford">0.204</td><td class="oxford">0.034</td>
+                <td class="vbr"><u>14.56</u></td><td class="vbr"><u>0.605</u></td><td class="vbr"><strong>0.037</strong></td>
+                <td class="grandtour">8.87</td><td class="grandtour">0.494</td>
+              </tr>
+              <tr>
+                <th scope="row">ABot-Recon</th>
+                <td class="kitti">18.36</td><td class="kitti"><strong>0.096</strong></td><td class="kitti">0.104</td>
+                <td class="oxford"><u>4.35</u></td><td class="oxford"><strong>0.119</strong></td><td class="oxford">0.020</td>
+                <td class="vbr">29.87</td><td class="vbr"><strong>0.595</strong></td><td class="vbr"><u>0.042</u></td>
+                <td class="grandtour">5.03</td><td class="grandtour"><strong>0.259</strong></td>
+              </tr>
+              <tr class="lc">
+                <th scope="row"><span class="sr-only">ABot-Recon </span>+ LC</th>
+                <td class="kitti">13.56</td><td class="kitti"><strong>0.096</strong></td><td class="kitti">0.102</td>
+                <td class="oxford"><strong>4.02</strong></td><td class="oxford"><strong>0.119</strong></td><td class="oxford"><u>0.020</u></td>
+                <td class="vbr"><strong>9.97</strong></td><td class="vbr"><strong>0.595</strong></td><td class="vbr"><strong>0.037</strong></td>
+                <td class="grandtour"><strong>5.01</strong></td><td class="grandtour"><strong>0.259</strong></td>
+              </tr>
+            </tbody>
+            <tbody class="ours">
+              <tr class="group"><th colspan="12" scope="rowgroup">LORE · Recurrent</th></tr>
+              <tr>
+                <th scope="row">LORE</th>
+                <td class="kitti">18.63</td><td class="kitti">0.113</td><td class="kitti"><strong>0.080</strong></td>
+                <td class="oxford">7.19</td><td class="oxford">0.155</td><td class="oxford"><u>0.019</u></td>
+                <td class="vbr">46.20</td><td class="vbr">0.619</td><td class="vbr">0.061</td>
+                <td class="grandtour">7.68</td><td class="grandtour">0.452</td>
+              </tr>
+              <tr class="lc">
+                <th scope="row"><span class="sr-only">LORE </span>+ LC</th>
+                <td class="kitti">10.00</td><td class="kitti">0.114</td><td class="kitti"><strong>0.076</strong></td>
+                <td class="oxford">6.37</td><td class="oxford">0.155</td><td class="oxford"><strong>0.018</strong></td>
+                <td class="vbr">22.04</td><td class="vbr">0.627</td><td class="vbr">0.045</td>
+                <td class="grandtour"><u>7.47</u></td><td class="grandtour">0.438</td>
+              </tr>
+              <tr>
+                <th scope="row">LORE-MG {1, 3}</th>
+                <td class="kitti"><strong>17.72</strong></td><td class="kitti"><u>0.111</u></td><td class="kitti"><strong>0.080</strong></td>
+                <td class="oxford">5.49</td><td class="oxford"><u>0.144</u></td><td class="oxford"><strong>0.018</strong></td>
+                <td class="vbr">45.03</td><td class="vbr">0.612</td><td class="vbr">0.060</td>
+                <td class="grandtour">7.89</td><td class="grandtour">0.414</td>
+              </tr>
+              <tr class="lc">
+                <th scope="row"><span class="sr-only">LORE-MG {1, 3} </span>+ LC</th>
+                <td class="kitti"><strong>8.94</strong></td><td class="kitti"><u>0.112</u></td><td class="kitti"><strong>0.076</strong></td>
+                <td class="oxford">4.93</td><td class="oxford"><u>0.144</u></td><td class="oxford"><strong>0.018</strong></td>
+                <td class="vbr">22.38</td><td class="vbr">0.628</td><td class="vbr">0.045</td>
+                <td class="grandtour">7.67</td><td class="grandtour">0.400</td>
+              </tr>
+              <tr>
+                <th scope="row">LORE-MG {1, 3, 5}</th>
+                <td class="kitti"><u>18.34</u></td><td class="kitti">0.169</td><td class="kitti"><u>0.081</u></td>
+                <td class="oxford">4.81</td><td class="oxford">0.148</td><td class="oxford"><strong>0.018</strong></td>
+                <td class="vbr">44.24</td><td class="vbr">0.621</td><td class="vbr">0.060</td>
+                <td class="grandtour">7.97</td><td class="grandtour">0.385</td>
+              </tr>
+              <tr class="lc">
+                <th scope="row"><span class="sr-only">LORE-MG {1, 3, 5} </span>+ LC</th>
+                <td class="kitti"><u>9.03</u></td><td class="kitti">0.170</td><td class="kitti"><strong>0.076</strong></td>
+                <td class="oxford"><u>4.35</u></td><td class="oxford">0.148</td><td class="oxford"><strong>0.018</strong></td>
+                <td class="vbr">22.41</td><td class="vbr">0.633</td><td class="vbr"><u>0.044</u></td>
+                <td class="grandtour">7.75</td><td class="grandtour"><u>0.371</u></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="notes" id="metrics"><b>ATE</b> is absolute trajectory error in meters.
+          <b>RPE<sub>r</sub></b> and <b>RPE<sub>t</sub></b> are relative rotation and translation errors in degrees and meters.
+          <b>MG</b> denotes multi-gap rotation fusion and <b>LC</b> denotes loop closure.
+          Reset methods restart every 100 frames. <b>Bold</b> and <u>underlined</u> values rank first and second, respectively, with and without loop closure ranked separately.</p>
+      </div>
+    </section>
+
+    <section id="prediction" class="section container" aria-labelledby="prediction-title">
+      <h2 id="prediction-title">Stable next-frame prediction</h2>
+      <p>Given the next camera pose, each model predicts the view from its previous state.
+        CUT3R’s reconstructions become blurry over time, while LORE maintains sharper reconstructions in the current camera views.</p>
+      <figure class="comparison">
+        <a href="assets/figures/next-frame.webp" aria-label="Open Figure 2 at full size">
+          <img src="assets/figures/next-frame.webp" width="3666" height="1195" loading="lazy"
+               alt="Ground truth, CUT3R and LORE at seven points in a ScanNet sequence. LORE preserves the hallway and stair edges in later frames while CUT3R loses their structure.">
+          <span class="expand">View full size</span>
+        </a>
+        <figcaption><strong>Figure 2</strong> Next-frame RGB prediction on ScanNet. Each column compares the actual view with predictions from CUT3R and LORE.</figcaption>
+      </figure>
+    </section>
+
+    <section id="citation" aria-labelledby="citation-heading">
+      <div class="container">
+        <div class="citation-heading">
+          <h2 class="eyebrow" id="citation-heading">03 / Citation</h2>
+          <button type="button" id="copy-citation" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="8" y="8" width="13" height="13" rx="2"/>
+              <path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/>
+            </svg>
+            <span role="status">Copy BibTeX</span>
+          </button>
+        </div>
+        <pre><code id="bibtex">@misc{li2026lorestreaming3dreconstruction,
+  title         = {{LORE}: Streaming {3D} Reconstruction with Local Recurrent Memory},
+  author        = {Haolong Li and Joerg Stueckler},
+  year          = {2026},
+  eprint        = {2612.26849},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.26849},
+}</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="container">
+      <a class="wordmark" href="#overview"><img src="assets/mark.svg" width="24" height="24" alt="">LORE</a>
+      <p>This website was adapted with ChatGPT from the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template">Academic Project Page Template</a>,
+        which is based on the <a href="https://nerfies.github.io/">Nerfies</a> project page.
+        All figures and videos are copyright of the authors of the <a href="https://arxiv.org/abs/2612.26849">arxiv paper</a>.
+        You are free to borrow the source code of this website, excluding figures and videos, we just ask that you link back to this page in the footer.
+        This website, excluding figures and videos, is licensed under a
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
+    </div>
+  </footer>
+  <script>
+    const copyButton = document.getElementById('copy-citation');
+    const citation = document.getElementById('bibtex');
+    const copyStatus = copyButton.querySelector('[role="status"]');
+    let resetLabel;
+    copyButton.hidden = false;
+    copyButton.addEventListener('click', async () => {
+      clearTimeout(resetLabel);
+      try {
+        await navigator.clipboard.writeText(citation.textContent);
+        copyStatus.textContent = 'Copied';
+      } catch {
+        window.getSelection().selectAllChildren(citation);
+        copyStatus.textContent = 'Text selected';
+      }
+      resetLabel = setTimeout(() => { copyStatus.textContent = 'Copy BibTeX'; }, 2500);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<svg viewBox="0 0 560 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="depth">
+      <stop stop-color="#029d93"/>
+      <stop offset=".92" stop-color="#28b9b1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#depth)" stroke-dasharray=".1 8" stroke-linecap="round" stroke-width="2">
+    <path d="M-5 17C156 12 193 315 560 168"/>
+    <path d="M-5 23C158 16 197 314 560 168"/>
+    <path d="M-5 30C160 20 201 313 560 168"/>
+    <path d="M-5 38C162 24 205 312 560 168"/>
+    <path d="M-5 47C164 28 209 311 560 168"/>
+    <path d="M-5 57C166 32 213 310 560 168"/>
+    <path d="M-5 68C168 36 217 309 560 168"/>
+    <path d="M-5 80C170 40 221 308 560 168"/>
+    <path d="M-5 93C172 44 225 307 560 168"/>
+    <path d="M-5 107C174 48 229 306 560 168"/>
+    <path d="M-5 122C176 52 233 305 560 168"/>
+    <path d="M-5 138C178 56 237 304 560 168"/>
+    <path d="M-5 155C180 60 241 303 560 168"/>
+    <path d="M-5 173C182 64 245 302 560 168"/>
+    <path d="M-5 192C184 68 249 301 560 168"/>
+    <path d="M-5 212C186 72 253 300 560 168"/>
+    <path d="M-5 233C188 76 257 299 560 168"/>
+    <path d="M-5 255C190 80 261 298 560 168"/>
+    <path d="M-5 278C192 84 265 297 560 168"/>
+    <path d="M-5 302C194 88 269 296 560 168"/>
+  </g>
+</svg>
